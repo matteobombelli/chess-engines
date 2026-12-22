@@ -1,4 +1,5 @@
-use crate::chart::{Axis, ChartHover, Fmt, HoverSeries, HoverSpec};
+use crate::about::figure;
+use crate::chart::{Axis, ChartHover, Fmt, HoverSeries, HoverSpec, chart_head};
 use leptos::prelude::*;
 
 const TOTAL_TRAIN_PTS: &str = "43.6,22.6 46.4,162.8 48.9,168.6 51.3,172.8 54.1,182.9 56.9,188.1 59.6,194.2 62.7,198.7 65.7,202.8 68.9,206.8 72.1,207.2 75.1,207.4 78.3,207.9 81.5,209.1 84.6,210.1 87.7,210.4 91.0,211.1 94.3,211.2 97.5,212.0 100.8,211.0 105.0,212.7 109.3,212.7 113.7,213.2 117.5,212.5 120.6,213.5 125.3,210.2 129.7,207.9 132.7,214.6 135.7,215.9 138.9,214.3 142.2,213.7 145.3,213.9 148.3,213.3 151.3,212.4 154.4,213.4 157.4,214.0 160.3,215.5 163.3,214.5 166.4,213.3 169.3,212.7 172.3,212.8 175.4,213.2 178.6,213.6 181.7,214.1 184.8,214.1 187.8,215.5 190.9,214.9 193.8,214.8 196.8,214.7 199.7,215.4 202.7,214.7 205.5,214.0 208.4,215.6 211.2,215.5 214.2,215.7 217.1,216.1 219.9,216.6 222.9,217.7 225.9,218.2 228.8,219.0 231.8,218.2 234.7,218.8 237.7,217.9 240.6,216.7 243.5,216.5 246.4,216.5 249.2,216.2 252.1,216.3 255.1,217.2 257.9,217.3 260.7,217.9 263.7,218.2 266.7,218.1 269.7,218.4 272.7,219.1 275.6,219.0 278.5,218.9 281.3,217.6 284.2,218.3 287.1,217.6 290.0,217.9 292.9,217.7 295.7,217.5 298.4,217.3 301.0,217.3 303.8,218.6 306.7,219.4 309.5,219.2 312.4,218.2 315.3,218.2 318.1,218.7 320.9,218.5 323.7,218.2 326.6,218.2 329.3,218.2 332.3,218.2 335.1,218.6 337.9,218.9 340.7,219.2 343.5,219.6 346.3,219.8 349.2,220.1 352.0,220.0 354.7,220.0 357.4,219.4 360.1,220.2 363.0,220.1 365.7,219.7 368.4,220.1 371.0,219.2 373.6,219.0 376.2,217.7 378.8,218.4 381.6,218.1 384.4,218.8 387.4,219.9 390.2,219.4 392.9,220.1 395.5,219.9 398.2,219.2 400.9,219.8 403.6,219.5 406.3,219.7 409.0,220.3 411.6,220.8 414.4,221.1 417.0,220.6 419.7,220.5 422.4,221.3 425.0,220.7 427.8,220.5 430.6,221.1 433.2,221.5 435.8,220.7 438.6,220.2 441.3,219.8 444.0,219.6 446.7,220.7 449.4,220.9 452.0,220.4 454.6,220.8 457.2,220.3 460.0,220.3 462.9,220.4 465.7,221.3 468.4,220.7 471.0,220.6 473.7,220.6 476.2,219.9 479.0,220.9 481.8,219.2 484.6,219.1 487.3,218.7 490.1,219.3 492.8,219.9 495.4,219.7 498.0,220.0 500.7,220.0 503.4,220.7 506.2,221.5 509.1,220.6 511.9,220.5 514.6,220.2 517.2,220.0 519.9,220.5 522.5,221.1 525.1,219.6 527.6,220.3 530.2,219.8 532.7,220.3 535.2,220.8 537.8,220.9 540.3,221.1 543.0,221.0 545.7,220.6 548.2,220.9 550.7,220.8 553.2,221.0 555.7,220.6 558.3,220.8 560.9,221.6 563.5,221.8 566.1,221.6 568.6,221.2 571.1,221.0 573.6,221.3 576.2,222.5 578.8,222.3 581.3,222.0 583.9,221.1 586.5,220.5 589.9,220.8 593.4,220.8 596.2,221.2 598.8,221.5 601.5,221.5";
@@ -18,104 +19,71 @@ const LR_PTS: &str = "43.8,103.2 47.2,65.7 50.2,33.1 53.0,17.2 56.3,17.3 59.6,17
 #[component]
 pub fn TrainingProgress() -> impl IntoView {
     view! {
-        <div class="training">
-            <div class="training-heading">
-                <h3>"Training progress"</h3>
-                <div class="training-intro">
-                    <p>
-                        "The deployed network came out of 393 self-play cycles across three chained runs, four of them in a fork that failed at export. Each cycle plays a batch of games against itself at 128 simulations a move, with random noise mixed into the root priors so it keeps trying openings it has already dismissed, then updates the network on the positions those games produced. The next cycle plays with the network the last one left behind. Every cycle is seeded and its checkpoint is recorded with the exact code and data behind it, so an interrupted run resumes where it stopped and any cycle can be checked later."
-                    </p>
-                    <p>
-                        "Every training position carries two targets: the move distribution the search settled on, and the result of the game the position came from. The network is scored by cross-entropy against both, and the two scores are added with equal weight to give the total loss. Lower is better."
-                    </p>
-                </div>
-            </div>
-
-            <dl class="training-stats">
-                <div>
-                    <dt>"Training cycles"</dt>
-                    <dd class="stat-value">"393"</dd>
-                    <dd class="stat-note">
-                        "One cycle takes about 11 minutes. It plays 1,024 self-play games, then runs about 650 weight updates on the positions they produced."
-                    </dd>
-                </div>
-                <div>
-                    <dt>"Active time"</dt>
-                    <dd class="stat-value">"72.1 h"</dd>
-                    <dd class="stat-note">
-                        "Time spent collecting games and training on one RTX 3070. Pauses for a host reboot and a full disk are not counted."
-                    </dd>
-                </div>
-                <div>
-                    <dt>"Train loss"</dt>
-                    <dd class="stat-value">"5.94 to 2.86"</dd>
-                    <dd class="stat-note">
-                        "The combined move and result loss on each cycle's own games. It fell 52% from the first cycle to the last."
-                    </dd>
-                </div>
-                <div>
-                    <dt>"Validation loss"</dt>
-                    <dd class="stat-value">"4.50 to 3.07"</dd>
-                    <dd class="stat-note">
-                        "The same loss on held-out positions the optimizer never trains on. Its best value, 2.85, came at cycle 289 of 339 in the final run."
-                    </dd>
-                </div>
-            </dl>
-
-            <div class="chart-legend" aria-hidden="true">
-                <span><i class="key key-train"></i>"train"</span>
-                <span><i class="key key-val"></i>"validation"</span>
-            </div>
-
-            <figure class="chart">
+        {figure(
+            "Training",
+            view! {
+                <p>
+                    "Each cycle, AlphaMini plays 1,024 games against itself and trains on them. The policy head learns the visit counts its search settled on, the result head learns who won, and the two losses are summed. Most of the drop comes in the first five hours."
+                </p>
+            },
+            view! {
+                {chart_head("Total loss by hours of training")}
+                <div class="chart wide">
                 <svg viewBox="0 0 720 260" role="img" aria-label="Total loss per cycle. Train falls from 5.94 to 2.86 and validation from 4.50 to 3.07 over 72 active hours.">
-                    <line class="grid" x1="42" x2="602" y1="212.6" y2="212.6"></line>
-                    <line class="grid" x1="42" x2="602" y1="147.9" y2="147.9"></line>
-                    <line class="grid" x1="42" x2="602" y1="83.2" y2="83.2"></line>
-                    <line class="grid" x1="42" x2="602" y1="18.5" y2="18.5"></line>
-                    <line class="baseline" x1="42" x2="602" y1="232" y2="232"></line>
-                    <text class="tick" x="34" y="216.6" text-anchor="end">"3.0"</text>
-                    <text class="tick" x="34" y="151.9" text-anchor="end">"4.0"</text>
-                    <text class="tick" x="34" y="87.2" text-anchor="end">"5.0"</text>
-                    <text class="tick" x="34" y="22.5" text-anchor="end">"6.0"</text>
-                    <text class="tick" x="42" y="250" text-anchor="middle">"0h"</text>
-                    <text class="tick" x="135.3" y="250" text-anchor="middle">"12h"</text>
-                    <text class="tick" x="228.7" y="250" text-anchor="middle">"24h"</text>
-                    <text class="tick" x="322" y="250" text-anchor="middle">"36h"</text>
-                    <text class="tick" x="415.3" y="250" text-anchor="middle">"48h"</text>
-                    <text class="tick" x="508.7" y="250" text-anchor="middle">"60h"</text>
-                    <text class="tick" x="602" y="250" text-anchor="middle">"72h"</text>
-                    <polyline class="series-val" points=TOTAL_VAL_PTS></polyline>
-                    <polyline class="series-train" points=TOTAL_TRAIN_PTS></polyline>
-                    <circle class="dot-val" cx="602" cy="207.8" r="4"></circle>
-                    <circle class="dot-train" cx="602" cy="221.5" r="4"></circle>
-                    <text class="end-label" x="612" y="211.8">"validation 3.07"</text>
-                    <text class="end-label" x="612" y="225.5">"train 2.86"</text>
-                    <ChartHover spec=HoverSpec {
-                        view_w: 720.0,
-                        left: 42.0,
-                        right: 602.0,
-                        top: 4.0,
-                        bottom: 232.0,
-                        x_axis: Axis { svg_a: 42.0, data_a: 0.0, svg_b: 602.0, data_b: 72.0 },
-                        y_axis: Axis { svg_a: 212.6, data_a: 3.0, svg_b: 18.5, data_b: 6.0 },
-                        x_fmt: Fmt::Hours,
-                        y_fmt: Fmt::Loss,
-                        series: vec![
-                            HoverSeries::new("train", "hover-dot-train", TOTAL_TRAIN_PTS),
-                            HoverSeries::new("validation", "hover-dot-val", TOTAL_VAL_PTS),
-                        ],
-                    } />
-                </svg>
-                <figcaption>
-                    <strong>"Total loss."</strong>
-                    " The move loss and the result loss added together, one point per cycle. Train is the average over that cycle's weight updates, and validation is the same sum on games from the same batch that the optimizer never trains on. Most of the improvement comes in the first five hours. Progress after that is slow, partly because each cycle trains on stronger games than the last, so the targets themselves keep changing."
-                </figcaption>
-            </figure>
-
-            <div class="chart-duo">
-                <figure class="chart">
-                    <svg viewBox="0 0 350 220" role="img" aria-label="Policy loss per cycle. Train falls from 5.06 to 2.35 and validation from 3.59 to 2.36.">
+                        <line class="grid" x1="42" x2="602" y1="212.6" y2="212.6"></line>
+                        <line class="grid" x1="42" x2="602" y1="147.9" y2="147.9"></line>
+                        <line class="grid" x1="42" x2="602" y1="83.2" y2="83.2"></line>
+                        <line class="grid" x1="42" x2="602" y1="18.5" y2="18.5"></line>
+                        <line class="baseline" x1="42" x2="602" y1="232" y2="232"></line>
+                        <text class="tick" x="34" y="216.6" text-anchor="end">"3.0"</text>
+                        <text class="tick" x="34" y="151.9" text-anchor="end">"4.0"</text>
+                        <text class="tick" x="34" y="87.2" text-anchor="end">"5.0"</text>
+                        <text class="tick" x="34" y="22.5" text-anchor="end">"6.0"</text>
+                        <text class="tick" x="42" y="250" text-anchor="middle">"0h"</text>
+                        <text class="tick" x="135.3" y="250" text-anchor="middle">"12h"</text>
+                        <text class="tick" x="228.7" y="250" text-anchor="middle">"24h"</text>
+                        <text class="tick" x="322" y="250" text-anchor="middle">"36h"</text>
+                        <text class="tick" x="415.3" y="250" text-anchor="middle">"48h"</text>
+                        <text class="tick" x="508.7" y="250" text-anchor="middle">"60h"</text>
+                        <text class="tick" x="602" y="250" text-anchor="middle">"72h"</text>
+                        <polyline class="series-val" points=TOTAL_VAL_PTS></polyline>
+                        <polyline class="series-train" points=TOTAL_TRAIN_PTS></polyline>
+                        <circle class="dot-val" cx="602" cy="207.8" r="4"></circle>
+                        <circle class="dot-train" cx="602" cy="221.5" r="4"></circle>
+                        <text class="end-label" x="612" y="211.8">"validation 3.07"</text>
+                        <text class="end-label" x="612" y="225.5">"train 2.86"</text>
+                        <ChartHover spec=HoverSpec {
+                            view_w: 720.0,
+                            left: 42.0,
+                            right: 602.0,
+                            top: 4.0,
+                            bottom: 232.0,
+                            x_axis: Axis { svg_a: 42.0, data_a: 0.0, svg_b: 602.0, data_b: 72.0 },
+                            y_axis: Axis { svg_a: 212.6, data_a: 3.0, svg_b: 18.5, data_b: 6.0 },
+                            x_fmt: Fmt::Hours,
+                            y_fmt: Fmt::Loss,
+                            series: vec![
+                                HoverSeries::new("train", "hover-dot-train", TOTAL_TRAIN_PTS),
+                                HoverSeries::new("validation", "hover-dot-val", TOTAL_VAL_PTS),
+                            ],
+                        } />
+                    </svg>
+                </div>
+            },
+        )}
+        {figure(
+            "The two losses apart",
+            view! {
+                <p>
+                    "On the 5% of games held out, the result loss climbs to about 1.0 mid-run before it falls."
+                </p>
+            },
+            view! {
+                <div class="chart-duo">
+                    <div>
+                        <div class="chart-head"><span>"Policy loss by hours of training"</span></div>
+                        <div class="chart">
+                        <svg viewBox="0 0 350 220" role="img" aria-label="Policy loss per cycle. Train falls from 5.06 to 2.35 and validation from 3.59 to 2.36.">
                         <line class="grid" x1="38" x2="336" y1="145.5" y2="145.5"></line>
                         <line class="grid" x1="38" x2="336" y1="84.8" y2="84.8"></line>
                         <line class="grid" x1="38" x2="336" y1="24.1" y2="24.1"></line>
@@ -129,6 +97,7 @@ pub fn TrainingProgress() -> impl IntoView {
                         <text class="tick" x="336" y="212" text-anchor="middle">"72h"</text>
                         <polyline class="series-val" points=POLICY_VAL_PTS></polyline>
                         <polyline class="series-train" points=POLICY_TRAIN_PTS></polyline>
+                        <text class="end-label" x="150" y="140">"train and validation overlap"</text>
                         <ChartHover spec=HoverSpec {
                             view_w: 350.0,
                             left: 38.0,
@@ -145,13 +114,12 @@ pub fn TrainingProgress() -> impl IntoView {
                             ],
                         } />
                     </svg>
-                    <figcaption>
-                        <strong>"Move prediction."</strong>
-                        " Cross-entropy between the network's move distribution and the share of search visits each move received. It asks whether one pass of the network can guess where 128 simulations of search would have spent their time. Train and validation stay close together, so the network predicts moves about as well on positions it has never trained on as on the ones it has."
-                    </figcaption>
-                </figure>
-                <figure class="chart">
-                    <svg viewBox="0 0 350 220" role="img" aria-label="Win, draw, loss prediction loss per cycle. Train falls from 0.88 to 0.51. Validation is noisier and falls from 0.92 to 0.71.">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="chart-head"><span>"Result loss by hours of training"</span></div>
+                        <div class="chart">
+                        <svg viewBox="0 0 350 220" role="img" aria-label="Win, draw, loss prediction loss per cycle. Train falls from 0.88 to 0.51. Validation is noisier and falls from 0.92 to 0.71.">
                         <line class="grid" x1="38" x2="336" y1="157.6" y2="157.6"></line>
                         <line class="grid" x1="38" x2="336" y1="84.8" y2="84.8"></line>
                         <line class="grid" x1="38" x2="336" y1="12" y2="12"></line>
@@ -165,6 +133,8 @@ pub fn TrainingProgress() -> impl IntoView {
                         <text class="tick" x="336" y="212" text-anchor="middle">"72h"</text>
                         <polyline class="series-val" points=WDL_VAL_PTS></polyline>
                         <polyline class="series-train" points=WDL_TRAIN_PTS></polyline>
+                        <text class="end-label" x="52" y="52">"validation"</text>
+                        <text class="end-label" x="150" y="158">"train"</text>
                         <ChartHover spec=HoverSpec {
                             view_w: 350.0,
                             left: 38.0,
@@ -181,47 +151,46 @@ pub fn TrainingProgress() -> impl IntoView {
                             ],
                         } />
                     </svg>
-                    <figcaption>
-                        <strong>"Result prediction."</strong>
-                        " Cross-entropy between the network's win, draw, and loss probabilities and how the game actually ended, seen from the side to move. This is the network's weakest head. Validation uses the 5% of each cycle's games that the optimizer never trains on, which is a small sample, so that curve jumps around a lot."
-                    </figcaption>
-                </figure>
-            </div>
-
-            <figure class="chart">
+                        </div>
+                    </div>
+                </div>
+            },
+        )}
+        {figure(
+            "Learning rate",
+            view! { <p>"The dips are two restarts, each with its own warm-up."</p> },
+            view! {
+                <div class="chart wide">
                 <svg viewBox="0 0 720 150" role="img" aria-label="Learning rate per cycle. It warms up to 1e-3 in the first hour, then decays to 1e-4 by the end of the run.">
-                    <line class="grid" x1="42" x2="704" y1="69.6" y2="69.6"></line>
-                    <line class="grid" x1="42" x2="704" y1="17.2" y2="17.2"></line>
-                    <line class="baseline" x1="42" x2="704" y1="122" y2="122"></line>
-                    <text class="tick" x="34" y="73.6" text-anchor="end">"5e-4"</text>
-                    <text class="tick" x="34" y="21.2" text-anchor="end">"1e-3"</text>
-                    <text class="tick" x="34" y="126" text-anchor="end">"0"</text>
-                    <text class="tick" x="42" y="140" text-anchor="middle">"0h"</text>
-                    <text class="tick" x="152.3" y="140" text-anchor="middle">"12h"</text>
-                    <text class="tick" x="262.7" y="140" text-anchor="middle">"24h"</text>
-                    <text class="tick" x="373" y="140" text-anchor="middle">"36h"</text>
-                    <text class="tick" x="483.3" y="140" text-anchor="middle">"48h"</text>
-                    <text class="tick" x="593.7" y="140" text-anchor="middle">"60h"</text>
-                    <text class="tick" x="704" y="140" text-anchor="middle">"72h"</text>
-                    <polyline class="series-train" points=LR_PTS></polyline>
-                    <ChartHover spec=HoverSpec {
-                        view_w: 720.0,
-                        left: 42.0,
-                        right: 704.0,
-                        top: 4.0,
-                        bottom: 122.0,
-                        x_axis: Axis { svg_a: 42.0, data_a: 0.0, svg_b: 704.0, data_b: 72.0 },
-                        y_axis: Axis { svg_a: 122.0, data_a: 0.0, svg_b: 17.2, data_b: 1e-3 },
-                        x_fmt: Fmt::Hours,
-                        y_fmt: Fmt::Rate,
-                        series: vec![HoverSeries::new("", "hover-dot-train", LR_PTS)],
-                    } />
-                </svg>
-                <figcaption>
-                    <strong>"Learning rate."</strong>
-                    " The size of each weight update. It ramps up over the first 2% of the step budget, then follows a cosine curve from 1e-3 down to 1e-4, so late updates only make small adjustments. The two dips are the run restarts, each of which repeats its own warmup."
-                </figcaption>
-            </figure>
-        </div>
+                        <line class="grid" x1="42" x2="704" y1="69.6" y2="69.6"></line>
+                        <line class="grid" x1="42" x2="704" y1="17.2" y2="17.2"></line>
+                        <line class="baseline" x1="42" x2="704" y1="122" y2="122"></line>
+                        <text class="tick" x="34" y="73.6" text-anchor="end">"5e-4"</text>
+                        <text class="tick" x="34" y="21.2" text-anchor="end">"1e-3"</text>
+                        <text class="tick" x="34" y="126" text-anchor="end">"0"</text>
+                        <text class="tick" x="42" y="140" text-anchor="middle">"0h"</text>
+                        <text class="tick" x="152.3" y="140" text-anchor="middle">"12h"</text>
+                        <text class="tick" x="262.7" y="140" text-anchor="middle">"24h"</text>
+                        <text class="tick" x="373" y="140" text-anchor="middle">"36h"</text>
+                        <text class="tick" x="483.3" y="140" text-anchor="middle">"48h"</text>
+                        <text class="tick" x="593.7" y="140" text-anchor="middle">"60h"</text>
+                        <text class="tick" x="704" y="140" text-anchor="middle">"72h"</text>
+                        <polyline class="series-rate" points=LR_PTS></polyline>
+                        <ChartHover spec=HoverSpec {
+                            view_w: 720.0,
+                            left: 42.0,
+                            right: 704.0,
+                            top: 4.0,
+                            bottom: 122.0,
+                            x_axis: Axis { svg_a: 42.0, data_a: 0.0, svg_b: 704.0, data_b: 72.0 },
+                            y_axis: Axis { svg_a: 122.0, data_a: 0.0, svg_b: 17.2, data_b: 1e-3 },
+                            x_fmt: Fmt::Hours,
+                            y_fmt: Fmt::Rate,
+                            series: vec![HoverSeries::new("", "hover-dot-rate", LR_PTS)],
+                        } />
+                    </svg>
+                </div>
+            },
+        )}
     }
 }

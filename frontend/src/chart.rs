@@ -97,6 +97,19 @@ pub struct HoverSpec {
     pub series: Vec<HoverSeries>,
 }
 
+/// Key for the two loss curves, set beside the axis title.
+pub fn chart_head(axis: &'static str) -> impl IntoView {
+    view! {
+        <div class="chart-head">
+            <span>{axis}</span>
+            <span class="legend" aria-hidden="true">
+                <i class="key key-train"></i>"train"
+                <i class="key key-val"></i>"validation"
+            </span>
+        </div>
+    }
+}
+
 /// Pointer readout for a chart. It snaps to the nearest sampled x, draws a
 /// crosshair and a dot on every series, and prints the values at that sample.
 /// Render it last inside the `<svg>`: its capture rect has to sit on top.
@@ -165,7 +178,7 @@ pub fn ChartHover(spec: HoverSpec) -> impl IntoView {
                         })
                         .collect::<Vec<_>>();
                     let readout = fields.join(" · ");
-                    // Rough advance width for 11px system sans, enough to decide
+                    // Rough advance width for 11px Figtree, enough to decide
                     // whether the readout still fits to the right of the crosshair.
                     let text_width = readout.chars().count() as f64 * 5.6;
                     let flip = anchor + 10.0 + text_width > spec.view_w - 4.0;
