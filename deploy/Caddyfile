@@ -1,0 +1,35 @@
+# Serves the app and forwards each engine's API. The page calls these paths by
+# their full deployed prefix, so a reverse proxy in front must not strip it.
+{
+	admin off
+}
+
+:8080 {
+	handle_path /projects/chessengines/api/random/* {
+		reverse_proxy random:3000
+	}
+
+	handle_path /projects/chessengines/api/minimax/* {
+		reverse_proxy minimax:3000
+	}
+
+	handle_path /projects/chessengines/api/alphamini/* {
+		reverse_proxy alphamini:3000
+	}
+
+	handle_path /projects/chessengines/api/minigpt/* {
+		reverse_proxy minigpt:3000
+	}
+
+	# Keep the original Random endpoint working for older clients.
+	handle_path /projects/chessengines/api/* {
+		reverse_proxy random:3000
+	}
+
+	handle_path /projects/chessengines* {
+		root * /srv
+		file_server
+	}
+
+	redir / /projects/chessengines/
+}

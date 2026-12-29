@@ -1,0 +1,74 @@
+x-engine: &engine
+  image: chess-engines
+  build:
+    context: .
+    target: engines
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: local
+  healthcheck:
+    test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/3000"]
+    interval: 30s
+    timeout: 3s
+    retries: 3
+    start_period: 30s
+    start_interval: 1s
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CHESSENGINES_PORT:-3010}:8080"
+    mem_limit: 64m
+    logging:
+      driver: local
+
+  random:
+    <<: *engine
+    command: random
+    environment:
+      BIND_ADDRESS: 0.0.0.0:3000
+    mem_limit: 64m
+
+  minimax:
+    <<: *engine
+    command: minimax
+    environment:
+      MINIMAX_BIND_ADDRESS: 0.0.0.0:3000
+      # Time ends the search before this depth.
+      MINIMAX_DEPTH: 64
+      MINIMAX_MOVE_TIME_MS: 9000
+    mem_limit: 128m
+
+  alphamini:
+    <<: *engine
+    command: alphamini
+    environment:
+      ALPHAMINI_BIND_ADDRESS: 0.0.0.0:3000
+      ALPHAMINI_MODEL_PATH: /artifacts/alphamini/current/model.onnx
+      ALPHAMINI_MANIFEST_PATH: /artifacts/alphamini/current/manifest.json
+      ALPHAMINI_MOVE_TIME_MS: 9000
+      ALPHAMINI_MAX_SIMULATIONS: 10000
+      ALPHAMINI_BATCH_SIZE: 8
+      ALPHAMINI_MAX_CONCURRENT_SEARCHES: 1
+    volumes:
+      - ./artifacts:/artifacts:ro
+    mem_limit: 256m
+
+  minigpt:
+    <<: *engine
+    command: minigpt
+    environment:
+      MINIGPT_BIND_ADDRESS: 0.0.0.0:3000
+      MINIGPT_MODEL_PATH: /artifacts/minigpt/current/model.onnx
+      MINIGPT_MANIFEST_PATH: /artifacts/minigpt/current/manifest.json
+    volumes:
+      - ./artifacts:/artifacts:ro
+    mem_limit: 512m

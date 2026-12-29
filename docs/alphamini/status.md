@@ -424,11 +424,11 @@ fork with its own recorded reason, not a retune of this identity.
 
 ## Serving and deployment
 
-The model is served by `chessengines-alphamini.service` at the frozen serving
+The model is served by the `alphamini` service in `compose.yaml` at the frozen serving
 budget: 9,000 ms, a 10,000-simulation cap, batch 8, one bounded search at a time
-on CPU. `scripts/deploy.sh` runs the workspace suite, builds the release
-binaries, revalidates the model and manifest with `alphamini --verify-only`,
-publishes the frontend, restarts the services, and smoke-tests every route.
+on CPU. `scripts/deploy.sh` runs the workspace suite, builds the images,
+revalidates the model and manifest with `alphamini --verify-only`, restarts the
+containers, and smoke-tests every route.
 
 A passing Depth-3 gate verdict is **not** a deployment requirement. That is a
 deliberate policy decision: cross-model matches will be run separately as their

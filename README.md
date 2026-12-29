@@ -14,7 +14,7 @@ Play them at [apps.matteob.dev/projects/chessengines](https://apps.matteob.dev/p
 
 Elo is a maximum-likelihood fit to full games against Stockfish 17.1 at fixed strength levels, with bootstrap intervals. [Method and limits](docs/ratings/full-game-elo.md).
 
-**Stack:** Rust, Axum, Leptos, WebAssembly, Trunk, Python, PyTorch, CUDA, ONNX Runtime, Caddy, systemd.
+**Stack:** Rust, Axum, Leptos, WebAssembly, Trunk, Python, PyTorch, CUDA, ONNX Runtime, Caddy, Docker.
 
 ## Layout
 
@@ -30,7 +30,23 @@ Elo is a maximum-likelihood fit to full games against Stockfish 17.1 at fixed st
 
 One rule holds everywhere: Rust generates the legal moves, and a model only scores them. No engine can play an illegal move.
 
-## Run it
+## Run it in Docker
+
+```sh
+docker compose up -d --build web random minimax
+```
+
+Then open <http://localhost:3010/>. Set `CHESSENGINES_PORT` to use another port.
+
+`compose.yaml` runs the web app and each engine in its own container, with a memory limit on each. Only the web container has a port, and it forwards API calls to the engines.
+
+AlphaMini and MiniGPT also need their model files, which aren't in Git. Put `model.onnx` and `manifest.json` in `artifacts/alphamini/current` and `artifacts/minigpt/current`, then start everything:
+
+```sh
+docker compose up -d --build
+```
+
+## Run it from source
 
 Install Rust and [Trunk](https://trunkrs.dev/), then use two terminals:
 
@@ -87,15 +103,14 @@ It refuses dirty checkouts, other branches, divergent history and local-only com
 ./scripts/deploy.sh
 ```
 
-The script tests the workspace, builds the four APIs and the frontend, checks AlphaMini's model against its manifest, publishes to `/srv/chessengines`, restarts the services and smoke-tests every route.
+The script tests the workspace, builds the images, checks both models against their manifests, restarts the containers and smoke-tests every route. It needs only Docker, Git and curl.
 
-Caddy needs the four API handlers from `deploy/caddy/chessengines.caddy` ahead of the static-file handler. The deploy script checks for them before it changes anything. After editing Caddy:
+In production a reverse proxy sends `/projects/chessengines*` to `127.0.0.1:3010` without stripping the prefix. For Caddy:
 
-```sh
-sudo caddy validate --config /etc/caddy/Caddyfile
-sudo systemctl reload caddy
+```caddy
+handle /projects/chessengines* {
+	reverse_proxy 127.0.0.1:3010
+}
 ```
 
-Set `CHESSENGINES_CADDY_CONFIG` if the Caddyfile lives elsewhere.
-
-In production Random, Minimax, AlphaMini and MiniGPT listen on ports 3002, 3004, 3006 and 3008. Model files stay out of Git; AlphaMini's `model.onnx` and `manifest.json` go in `artifacts/alphamini/current`. So do raw data, shards, runs and checkpoints.
+Raw data, shards, runs and checkpoints also stay out of Git.
