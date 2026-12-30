@@ -1,20 +1,41 @@
 # Chess Engines
 
-Five chess engines you can play in the browser, written in Rust and PyTorch: a random mover, two alpha-beta searches, a self-play neural network with Monte Carlo tree search, and a 40M-parameter transformer. The two neural models were trained from scratch on one RTX 3070.
+Chess engines served and playable in your browser, notably a 40M-parameter GPT trained on 11.2M Lichess games and an [AlphaZero](https://arxiv.org/abs/1712.01815)-style CNN that achieved 2289 Elo from self-play alone.
 
-Play them at [apps.matteob.dev/projects/chessengines](https://apps.matteob.dev/projects/chessengines/).
+There are five engines, written in Rust. I wrote the two neural networks from scratch in PyTorch and trained them on one RTX 3070.
+
+[Play them](https://apps.matteob.dev/projects/chessengines/) · [How it works](https://matteob.dev/blog/chess-engines)
+
+![A game against AlphaMini](docs/images/game.webp)
+
+## Engines
 
 | Engine | Method | Elo | 95% CI | Games |
 |---|---|---:|---|---:|
-| AlphaMini | Residual CNN and PUCT tree search, trained by self-play for 72 GPU hours | 2289 | 2229–2353 | 160 |
-| 9-second Minimax | Alpha-beta with iterative deepening | 2057 | 1961–2142 | 60 |
-| Depth-3 Minimax | Alpha-beta with quiescence search | 1698 | 1627–1766 | 80 |
-| MiniGPT | 40.3M-parameter decoder-only transformer, 11.2M Lichess games, no search | 1395 | 1322–1455 | 160 |
-| Random | Uniform over legal moves | below 400 | | 220 |
+| AlphaMini | Residual CNN with Monte Carlo tree search (PUCT), trained by self-play for 72 GPU hours | 2289 | 2229–2353 | 160 |
+| 9-second Minimax | Alpha-beta search with iterative deepening | 2057 | 1961–2142 | 60 |
+| Depth-3 Minimax | Alpha-beta search with quiescence search | 1698 | 1627–1766 | 80 |
+| MiniGPT | 40.3M-parameter decoder-only transformer trained on 11.2M Lichess games, no search | 1395 | 1322–1455 | 160 |
+| Random | Any legal move, with equal odds | below 400 | | 220 |
 
 Elo is a maximum-likelihood fit to full games against Stockfish 17.1 at fixed strength levels, with bootstrap intervals. [Method and limits](docs/ratings/full-game-elo.md).
 
-**Stack:** Rust, Axum, Leptos, WebAssembly, Trunk, Python, PyTorch, CUDA, ONNX Runtime, Caddy, Docker.
+## Tech stack
+
+| Area | Technology |
+|---|---|
+| Engines and API | Rust, Axum, ONNX Runtime |
+| Frontend | Rust, Leptos, WebAssembly (WASM), Trunk |
+| Machine learning | Python, PyTorch, CUDA, ONNX, reinforcement learning, transformers |
+| Deployment | Docker, Docker Compose, Caddy |
+
+## How it works
+
+- **Rules:** Rust generates the legal moves, and a model only scores them, so no engine can play an illegal move. The same crate runs as WebAssembly in the browser and natively on the server.
+- **API:** each engine is its own Axum service. A request holds the whole game, and the server replays it, so the position can't disagree with the moves.
+- **AlphaMini:** 6 residual blocks with 64 channels. It learned only from playing itself, and runs up to 10,000 simulations per move in 9 seconds.
+- **MiniGPT:** predicts the next move from the list of moves. It doesn't see the board or search ahead, so it loses full games to tactics.
+- **Training:** runs save checkpoints and can resume after a crash. Models are exported to ONNX and served on the CPU.
 
 ## Layout
 
@@ -28,8 +49,6 @@ Elo is a maximum-likelihood fit to full games against Stockfish 17.1 at fixed st
 | `artifact-io` | Atomic, content-addressed file publishing |
 | `calibrate` | Older rating method, by single-move quality. [Superseded](calibrate/README.md) |
 
-One rule holds everywhere: Rust generates the legal moves, and a model only scores them. No engine can play an illegal move.
-
 ## Run it in Docker
 
 ```sh
@@ -40,7 +59,7 @@ Then open <http://localhost:3010/>. Set `CHESSENGINES_PORT` to use another port.
 
 `compose.yaml` runs the web app and each engine in its own container, with a memory limit on each. Only the web container has a port, and it forwards API calls to the engines.
 
-AlphaMini and MiniGPT also need their model files, which aren't in Git. Put `model.onnx` and `manifest.json` in `artifacts/alphamini/current` and `artifacts/minigpt/current`, then start everything:
+AlphaMini and MiniGPT also need their model files, which aren't in Git. Neither are the training data and checkpoints. Put `model.onnx` and `manifest.json` in `artifacts/alphamini/current` and `artifacts/minigpt/current`, then start everything:
 
 ```sh
 docker compose up -d --build
@@ -68,7 +87,7 @@ Content-Type: application/json
 {"san":"1. e4 e5 2. Nf3"}
 ```
 
-The server replays the moves through `chess-core` and rejects the request if any of them is illegal, so the position cannot disagree with the game.
+The server replays the moves through `chess-core` and rejects the request if any of them is illegal.
 
 ## Test it
 
@@ -86,8 +105,8 @@ This reports Elo relative to Random. The commands behind the table above are in 
 
 ## Engine documents
 
-- AlphaMini: [design](docs/alphamini/design.md), [training runbook](docs/alphamini/training-runbook.md), [final run](docs/alphamini/results/run-003.md), [status](docs/alphamini/status.md)
-- MiniGPT: [design](docs/minigpt/design.md), [training runbook](docs/minigpt/training-runbook.md), [final run](docs/minigpt/results/run-001.md), [implementation log](docs/minigpt/implementation-log.md), [status](docs/minigpt/status.md)
+- AlphaMini: [design](docs/alphamini/design.md), [training runbook](docs/alphamini/training-runbook.md), [final run](docs/alphamini/results/run-003.md)
+- MiniGPT: [design](docs/minigpt/design.md), [training runbook](docs/minigpt/training-runbook.md), [final run](docs/minigpt/results/run-001.md), [implementation log](docs/minigpt/implementation-log.md)
 
 ## Deploy
 
@@ -112,5 +131,3 @@ handle /projects/chessengines* {
 	reverse_proxy 127.0.0.1:3010
 }
 ```
-
-Raw data, shards, runs and checkpoints also stay out of Git.

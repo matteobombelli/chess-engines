@@ -49,7 +49,7 @@ the same opponent under the same conditions.
 
 | Bot | Rating | 95% CI | Games | Basis |
 |---|---|---|---|---|
-| Random | displayed as below 400 | see note | 240 | shutouts plus cross-play |
+| Random | displayed as below 400 | see note | 220 | shutouts plus cross-play |
 | Depth-3 Minimax | 1698 | 1627 to 1766 | 80 | ladder |
 | MiniGPT | 1395 | 1322 to 1455 | 160 | ladder |
 | 9-second Minimax | 2057 | 1961 to 2142 | 60 | ladder, production API |

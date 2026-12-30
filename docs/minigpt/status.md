@@ -1,6 +1,6 @@
-# MiniGPT status and continuation handoff
+# MiniGPT status
 
-Read this before starting or resuming work. The frozen interfaces are in
+MiniGPT is trained, rated and deployed. The frozen interfaces are in
 [`design.md`](design.md), the operational procedure is in
 [`training-runbook.md`](training-runbook.md), and the dated engineering record
 is in [`implementation-log.md`](implementation-log.md).
@@ -15,11 +15,11 @@ is in [`implementation-log.md`](implementation-log.md).
 | Corpus ingest (2026-06 + 07 dumps) | Complete; 11,229,433 games, 880.7M tokens, 0 SAN errors |
 | `chess-core` replay optimization | Complete; 224× on 80-ply, bit-identical |
 | Disposable pilot (S, 27.7M params) | Passed 2026-08-26; val 2.414, top-1 35.4% |
-| Production run `minigpt-v1` (M, 40.3M params) | **In progress**; 77,000-step horizon |
-| Evaluation against the fixed ladder | Not started |
-| Chess.com move-quality calibration | Not started |
-| Deployment (service, proxy route, frontend) | Not started |
-| Published run result document | Not written |
+| Production run `minigpt-v1` (M, 40.3M params) | Complete; 77,000 steps |
+| Full games against the Stockfish ladder | 1395 Elo; see [ratings](../ratings/full-game-elo.md) |
+| Chess.com move-quality calibration | Complete; see [run 001](results/run-001.md) |
+| Deployment (service, proxy route, frontend) | Live |
+| Published run result document | [run 001](results/run-001.md) |
 
 ## The production run
 
@@ -39,8 +39,7 @@ dropout 0.1, vocab 4,736, tied embedding, 40.3M parameters. Horizon 77,000
 steps at 256 games per optimizer step, about 1.76 epochs. Active-time budget
 72 hours; measured throughput puts the horizon well inside it.
 
-The run has recovered from one incident, a dirty worktree stalling it at the
-step-2,000 segment boundary. See the implementation log.
+The incidents are in the [run result](results/run-001.md).
 
 ## What is implemented
 
@@ -70,26 +69,3 @@ step-2,000 segment boundary. See the implementation log.
   tablebase. See the deferrals section of [`design.md`](design.md).
 - `alphamini::policy` is not extracted into a shared crate. MiniGPT depends on
   it directly.
-- No arena rungs, no calibration corpus, and no deployment wiring for MiniGPT
-  yet.
-
-## Continuation steps, in order
-
-1. **Let the run reach its horizon.** Do not edit the training worktree; use a
-   separate `git worktree`. Monitor with `report` and `metrics.jsonl`.
-2. **Export and verify.** `export` publishes the best-validation checkpoint;
-   follow with `verify --deep` and `reproduce`.
-3. **Regenerate the training figures.** Re-run
-   `scripts/minigpt-training-figures` against the completed
-   `metrics.jsonl` and overwrite `frontend/src/minigpt_training.rs`. The
-   current file was generated mid-run and shows a partial curve.
-4. **Evaluate.** Play MiniGPT against the frozen Random and Minimax depth
-   rungs through the arena, at the frozen decode temperature, with paired
-   openings and colors reversed.
-5. **Calibrate.** Run the Chess.com 30+0 move-quality estimate the way
-   AlphaMini's was run, so the two engines' numbers are comparable.
-6. **Deploy.** Add the service unit, the proxy route, and the frontend model
-   entry; publish `model.onnx` and `manifest.json` under
-   `artifacts/minigpt/current` outside Git.
-7. **Write the run result.** `docs/minigpt/results/run-001.md`, with lineage,
-   incidents, curves, and the measured evaluation.
