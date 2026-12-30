@@ -131,3 +131,7 @@ handle /projects/chessengines* {
 	reverse_proxy 127.0.0.1:3010
 }
 ```
+
+## Licence
+
+The code is [MIT](LICENSE) licensed. The [chess pieces](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces) in `public` are by Cburnett, licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
